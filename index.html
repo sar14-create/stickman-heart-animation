@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Stickman Heart Animation</title>
+
+<!--
+Public Domain (CC0)
+
+This code is released into the public domain.
+Anyone is free to use, modify, distribute, and build upon it,
+for any purpose, without asking permission.
+
+No attribution required.
+
+Author: france rams
+-->
+
+<style>
+body{
+margin:0;
+background:black;
+overflow:hidden;
+}
+canvas{
+display:block;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+
+const canvas = document.getElementById("canvas")
+const ctx = canvas.getContext("2d")
+
+canvas.width = window.innerWidth
+canvas.height = window.innerHeight
+
+let hearts=[]
+let targets=[]
+
+/* HEART SHAPE COORDINATES */
+function heart(t){
+let x=16*Math.pow(Math.sin(t),3)
+let y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))
+return{
+x:x*18 + canvas.width/2,
+y:y*18 + canvas.height/2
+}
+}
+
+/* CREATE MANY TARGET POINTS TO FILL HEART */
+for(let i=0;i<500;i++){
+let t=Math.random()*Math.PI*2
+targets.push(heart(t))
+}
+
+/* SHOOT HEART PARTICLES */
+function shootHeart(){
+
+let target = targets[Math.floor(Math.random()*targets.length)]
+
+hearts.push({
+x:200,
+y:canvas.height/2,
+tx:target.x,
+ty:target.y,
+speed:0.03 + Math.random()*0.02
+})
+
+}
+
+/* DRAW MORE DETAILED STICKMAN */
+function drawStickman(){
+
+ctx.strokeStyle="white"
+ctx.lineWidth=4
+
+let x=200
+let y=canvas.height/2
+
+/* head */
+ctx.beginPath()
+ctx.arc(x,y-70,22,0,Math.PI*2)
+ctx.stroke()
+
+/* body */
+ctx.beginPath()
+ctx.moveTo(x,y-48)
+ctx.lineTo(x,y+20)
+ctx.stroke()
+
+/* legs */
+ctx.beginPath()
+ctx.moveTo(x,y+20)
+ctx.lineTo(x-30,y+80)
+ctx.moveTo(x,y+20)
+ctx.lineTo(x+30,y+80)
+ctx.stroke()
+
+/* left arm */
+ctx.beginPath()
+ctx.moveTo(x,y-20)
+ctx.lineTo(x-45,y+10)
+ctx.stroke()
+
+/* right arm (holding bow) */
+ctx.beginPath()
+ctx.moveTo(x,y-20)
+ctx.lineTo(x+40,y-10)
+ctx.stroke()
+
+/* bow */
+ctx.beginPath()
+ctx.arc(x+60,y-10,35,Math.PI*1.5,Math.PI*0.5,true)
+ctx.stroke()
+
+/* arrow */
+ctx.beginPath()
+ctx.moveTo(x+20,y-10)
+ctx.lineTo(x+80,y-10)
+ctx.stroke()
+
+}
+
+/* DRAW HEART PARTICLES */
+function drawHearts(){
+
+ctx.font="18px Arial"
+ctx.fillStyle="red"
+
+hearts.forEach(h=>{
+
+h.x += (h.tx-h.x)*h.speed
+h.y += (h.ty-h.y)*h.speed
+
+ctx.fillText("❤",h.x,h.y)
+
+})
+
+}
+
+/* ANIMATION LOOP */
+function animate(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+drawStickman()
+drawHearts()
+
+requestAnimationFrame(animate)
+
+}
+
+setInterval(shootHeart,80)
+
+animate()
+
+</script>
+
+</body>
+</html>
